@@ -8,3 +8,31 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='following'
+    )
+    following = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='followers'
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['follower', 'following'],
+                name='unique_followers'
+            ),
+
+            models.CheckConstraint(
+                check=~models.Q(follower=models.F('following')),
+                name='no_self_follow'
+            )
+        ]  
+
+    def __str__(self):
+        return f"{self.follower.username} follows {self.following.username}"

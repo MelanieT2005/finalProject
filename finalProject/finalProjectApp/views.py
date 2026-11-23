@@ -4,7 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
-from .models import Profile
+from django.views.decorators.http import require_POST
+from .models import Profile, Follow
 
 
 def home(request):
@@ -15,8 +16,63 @@ def profile_view(request, username):
     user = get_object_or_404(User, username=username)
     profile, created = Profile.objects.get_or_create(user=user)
 
-    return render(request, 'finalProjectApp/profile.html', {'profile': profile})
+    followers_count = Follow.objects.filter(following=user).count()
+    following_count = Follow.objects.filter(follower=user).count()
 
+    is_following = False
+
+    if request.user.is_authenticated:
+        is_following = Follow.objects.filter(
+            follower=request.user,
+            following=user
+        ).exists()
+
+    return render(request, 'finalProjectApp/profile.html', {
+        'profile': profile,
+        'followers_count': followers_count,
+        'following_count': following_count,
+        'is_following': is_following,
+    })
+
+@login_required(login_url='login')
+@require_POST
+def follow_user(request, username):
+    user = get_object_or_404(User, username=username)
+
+    if request.user != user:
+        Follow.objects.get_or_create(
+            follower=request.user,
+            following=user
+        )
+
+    return redirect('profile', username=username)
+
+@login_required(login_url='login')
+@require_POST
+def unfollow_user(request, username):
+    user = get_object_or_404(User, username=username)
+
+    Follow.objects.filter(
+        follower=request.user,
+        following=user
+    ).delete()
+
+    return redirect('profile', username=username)
+
+@login_required(login_url='login')
+def following_list(request, username):
+    user = get_object_or_404(User, username=username)
+
+    following = Follow.objects.filter(
+        follower=user
+    ).select_related('following')
+
+    following_users = [follow.following for follow in following]
+
+    return render(request, 'finalProjectApp/following.html', {
+        'profile_user': user,
+        'following_users': following_users,
+    })
 
 @login_required
 def edit_profile(request, username):

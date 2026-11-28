@@ -8,3 +8,14 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+class Album(models.Model):
+    title = models.CharField(max_length=200)
+    artist = models.CharField(max_length=200)
+    cover_image = models.URLField(blank=True)
+    release_date = models.DateField(null=True, blank=True)
+    genre = models.CharField(max_length=100, blank=True)
+    collection_id = models.BigIntegerField(unique=True)
+
+    def __str__(self):
+        return self.title

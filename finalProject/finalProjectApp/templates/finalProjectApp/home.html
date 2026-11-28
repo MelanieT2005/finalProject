@@ -113,9 +113,28 @@
 
 
             <!--Middle Search & Button-->
-            <form class="d-flex navbar-search position-absolute start-50 translate-middle-x">
-                <input class="form-control me-2 rounded-pill" type="search" placeholder="Search Music..." aria-label="Search">
-                <button class="btn btn-outline fw-bold" type="submit">Search</button>
+            <form method="GET" action="{% url 'search_albums' %}"
+                  class="d-flex navbar-search position-absolute start-50 translate-middle-x">
+
+                <input
+                    class="form-control me-2 rounded-pill"
+                    type="search"
+                    name="q"
+                    placeholder="Search Music..."
+                    aria-label="Search"
+                    required
+                >
+
+                <select name="search_type" class="form-select me-2 rounded-pill"
+                        style="max-width: 125px;">
+                    <option value="artist">Artist</option>
+                    <option value="album">Album</option>
+                </select>
+
+                <button class="btn btn-outline fw-bold" type="submit">
+                    Search
+                </button>
+
             </form>
 
             <!--Rightside Links-->

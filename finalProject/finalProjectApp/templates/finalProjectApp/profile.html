@@ -10,14 +10,75 @@
 
     <style>
         body {
-            background-color: #151922;
+            background:
+                radial-gradient(ellipse at 15% 20%, rgba(76, 153, 205, 0.13), transparent 38%),
+                radial-gradient(ellipse at 85% 55%, rgba(76, 153, 205, 0.10), transparent 40%),
+                radial-gradient(ellipse at 45% 95%, rgba(76, 153, 205, 0.08), transparent 38%),
+                #151922;
             color: #f4f5f8;
             font-family: Arial, sans-serif;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .music-notes {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .music-note {
+            position: absolute;
+            color: #8ecae6;
+            opacity: 0.10;
+            user-select: none;
+        }
+
+        .note-one {
+            top: 15%;
+            left: 7%;
+            font-size: 42px;
+        }
+
+        .note-two {
+            top: 35%;
+            right: 8%;
+            font-size: 34px;
+        }
+
+        .note-three {
+            top: 62%;
+            left: 4%;
+            font-size: 30px;
+        }
+
+        .note-four {
+            top: 78%;
+            right: 12%;
+            font-size: 46px;
+        }
+
+        .note-five {
+            top: 48%;
+            left: 48%;
+            font-size: 25px;
+            opacity: 0.06;
+        }
+
+        .note-six {
+            top: 90%;
+            left: 25%;
+            font-size: 32px;
         }
 
         .navbar {
             background-color: #272727 !important;
             border-bottom: 1px solid #343b48;
+            position: relative;
+            z-index: 2;
         }
 
         .navbar .navbar-brand,
@@ -35,14 +96,19 @@
             max-width: 1000px;
             padding-top: 45px;
             padding-bottom: 60px;
+            position: relative;
+            z-index: 1;
         }
 
         .profile-header {
-            background-color: #222936;
-            border: 1px solid #343d4b;
+            background:
+                radial-gradient(ellipse at 15% 0%, rgba(142, 202, 230, 0.12), transparent 65%),
+                #222936;
+            border: 1px solid rgba(142, 202, 230, 0.20);
             border-radius: 14px;
             padding: 30px;
             margin-bottom: 35px;
+            box-shadow: 0 0 30px rgba(89, 174, 218, 0.07);
         }
 
         .profile-picture {
@@ -83,6 +149,7 @@
             gap: 30px;
             margin-top: 22px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .stat-item {
@@ -125,10 +192,20 @@
             color: #17212b;
         }
 
+        .profile-stats .edit-button {
+            margin-top: 0;
+            margin-left: auto;
+        }
+
+        .profile-stats form {
+            margin-left: auto;
+        }
+
         .section-title {
             font-size: 22px;
             font-weight: bold;
             margin-bottom: 20px;
+            text-shadow: 0 0 14px rgba(142, 202, 230, 0.18);
         }
 
         .album-card {
@@ -146,6 +223,27 @@
             object-fit: cover;
             border-radius: 8px;
             margin-bottom: 12px;
+        }
+
+        .liked-album-card {
+            padding: 10px;
+        }
+
+        .liked-album-cover {
+            width: 100%;
+            max-width: 130px;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .liked-album-title {
+            font-size: 14px;
+        }
+
+        .liked-album-artist {
+            font-size: 12px;
         }
 
         .album-title {
@@ -185,6 +283,15 @@
 
 <body>
 
+    <div class="music-notes" aria-hidden="true">
+        <span class="music-note note-one">♫</span>
+        <span class="music-note note-two">♪</span>
+        <span class="music-note note-three">♬</span>
+        <span class="music-note note-four">♪</span>
+        <span class="music-note note-five">♫</span>
+        <span class="music-note note-six">♬</span>
+    </div>
+
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
 
@@ -193,7 +300,7 @@
             </a>
 
             <div class="ms-auto">
-                <a class="nav-link d-inline-block" href="{% url 'home' %}">
+                <a class="nav-link d-inline-block" href="{% url 'home' %}" style="margin-right: 12px;">
                     Home
                 </a>
 
@@ -259,49 +366,47 @@
                 </div>
 
                 <div class="stat-item">
-                    <span class="stat-number">24</span>
+                    <span class="stat-number">0</span>
                     <span class="stat-label">Reviews</span>
                 </div>
 
-            </div>
-
-            {% if request.user.is_authenticated %}
-
-                {% if request.user == profile.user %}
+                {% if request.user.is_authenticated and request.user == profile.user %}
 
                     <a href="{% url 'edit_profile' profile.user.username %}"
                        class="btn edit-button">
                         Edit Profile
                     </a>
 
-                {% elif is_following %}
+                {% elif request.user.is_authenticated %}
 
-                    <form method="POST"
-                          action="{% url 'unfollow_user' profile.user.username %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn edit-button">
-                            Unfollow
-                        </button>
-                    </form>
+                    {% if is_following %}
 
-                {% else %}
+                        <form method="POST"
+                              action="{% url 'unfollow_user' profile.user.username %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn edit-button">
+                                Unfollow
+                            </button>
+                        </form>
 
-                    <form method="POST"
-                          action="{% url 'follow_user' profile.user.username %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn edit-button">
-                            Follow
-                        </button>
-                    </form>
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'follow_user' profile.user.username %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn edit-button">
+                                Follow
+                            </button>
+                        </form>
+
+                    {% endif %}
 
                 {% endif %}
 
-            {% endif %}
+            </div>
 
         </div>
 
-
-        <!-- Most Loved Albums -->
         <section class="mb-5">
 
             <h2 class="section-title">
@@ -342,8 +447,6 @@
 
         </section>
 
-
-        <!-- Reviews -->
         <section class="mb-5">
 
             <h2 class="section-title">
@@ -380,8 +483,6 @@
 
         </section>
 
-
-        <!-- Liked Albums -->
         <section class="mb-5">
 
             <h2 class="section-title">
@@ -390,39 +491,63 @@
 
             <div class="row">
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                {% for album in liked_albums %}
+                    <div class="col-lg-2 col-md-3 col-6 {% if forloop.counter > 4 %}d-none extra-album{% endif %}">
+                        <div class="album-card liked-album-card">
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                            <a href="{% url 'album_detail' album.id %}">
+                                <img src="{{ album.cover_image }}"
+                                     alt="{{ album.title }} cover"
+                                     class="album-cover liked-album-cover">
+                            </a>
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                            <div class="album-title liked-album-title">
+                                {{ album.title }}
+                            </div>
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
+                            <div class="album-artist liked-album-artist">
+                                {{ album.artist }}
+                            </div>
+
+                        </div>
                     </div>
-                </div>
+                {% empty %}
+                    <p class="album-artist">
+                        No liked albums yet.
+                    </p>
+                {% endfor %}
 
             </div>
+
+            {% if liked_albums|length > 4 %}
+                <button type="button" id="view-more-button" class="btn edit-button">
+                    View
+                </button>
+            {% endif %}
 
         </section>
 
     </main>
+
+    <script>
+        const viewMoreButton = document.getElementById('view-more-button');
+
+        if (viewMoreButton) {
+            viewMoreButton.addEventListener('click', function() {
+                const extraAlbums = document.querySelectorAll('.extra-album');
+
+                extraAlbums.forEach(function(album) {
+                    album.classList.toggle('d-none');
+                });
+
+                if (viewMoreButton.textContent.trim() === 'View') {
+                    viewMoreButton.textContent = 'Hide';
+                } else {
+                    viewMoreButton.textContent = 'View';
+                }
+            });
+        }
+    </script>
 
 </body>
 </html>

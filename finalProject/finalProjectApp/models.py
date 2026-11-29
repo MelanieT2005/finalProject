@@ -49,3 +49,27 @@ class Album(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class AlbumLike(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='album_likes'
+    )
+    album = models.ForeignKey(
+        Album,
+        on_delete=models.CASCADE,
+        related_name='likes'
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'album'],
+                name='unique_album_like'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} likes {self.album.title}"

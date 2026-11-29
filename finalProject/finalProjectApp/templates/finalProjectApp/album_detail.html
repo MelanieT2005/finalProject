@@ -105,6 +105,22 @@
             font-size: 14px;
         }
 
+        .like-button {
+            background-color: #9cd8ff;
+            color: #171b22;
+            border: 1px solid #9cd8ff;
+            border-radius: 6px;
+            padding: 9px 18px;
+            font-weight: bold;
+            margin-top: 12px;
+            transition: 0.2s ease;
+        }
+
+        .like-button:hover {
+            background-color: #78c5f5;
+            border-color: #78c5f5;
+        }
+
         @media (max-width: 650px) {
             .album-header {
                 flex-direction: column;
@@ -179,6 +195,30 @@
                     <strong>Genre:</strong>
                     {{ album.genre|default:"Unknown" }}
                 </p>
+
+                <p class="album-metadata">
+                    <strong>{{ album.likes.count }}</strong>
+                    {% if album.likes.count == 1 %}like{% else %}likes{% endif %}
+                </p>
+
+                {% if user.is_authenticated %}
+                    {% if is_liked %}
+                        <form method="POST" action="{% url 'unlike_album' album.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="like-button">Unlike</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{% url 'like_album' album.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="like-button">Like</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p class="placeholder-text">
+                        <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
+                        to like this album.
+                    </p>
+                {% endif %}
 
             </div>
         </div>

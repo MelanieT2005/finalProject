@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
 from django.views.decorators.http import require_POST
-from .models import Album, Profile, Follow
+from .models import Album, Profile, Follow, AlbumLike
 import requests
 import re
 
@@ -29,11 +29,16 @@ def profile_view(request, username):
             following=user
         ).exists()
 
+    liked_albums = Album.objects.filter(
+        likes__user=user
+    )
+
     return render(request, 'finalProjectApp/profile.html', {
         'profile': profile,
         'followers_count': followers_count,
         'following_count': following_count,
         'is_following': is_following,
+        'liked_albums': liked_albums,
     })
 
 
@@ -141,6 +146,19 @@ def logout_view(request):
         logout(request)
 
     return redirect('login')
+
+
+def search_users(request):
+    query = request.GET.get('q', '').strip()
+
+    users = User.objects.filter(
+        username__icontains=query
+    ).order_by('username') if query else User.objects.none()
+
+    return render(request, 'finalProjectApp/people.html', {
+        'users': users,
+        'query': query,
+    })
 
 
 def search_albums(request):
@@ -308,6 +326,41 @@ def add_album(request, collection_id):
 def album_detail(request, album_id):
     album = get_object_or_404(Album, id=album_id)
 
+    is_liked = False
+
+    if request.user.is_authenticated:
+        is_liked = AlbumLike.objects.filter(
+            user=request.user,
+            album=album
+        ).exists()
+
     return render(request, 'finalProjectApp/album_detail.html', {
-        'album': album
+        'album': album,
+        'is_liked': is_liked,
     })
+
+
+@login_required(login_url='login')
+@require_POST
+def like_album(request, album_id):
+    album = get_object_or_404(Album, id=album_id)
+
+    AlbumLike.objects.get_or_create(
+        user=request.user,
+        album=album
+    )
+
+    return redirect('album_detail', album_id=album.id)
+
+
+@login_required(login_url='login')
+@require_POST
+def unlike_album(request, album_id):
+    album = get_object_or_404(Album, id=album_id)
+
+    AlbumLike.objects.filter(
+        user=request.user,
+        album=album
+    ).delete()
+
+    return redirect('album_detail', album_id=album.id)

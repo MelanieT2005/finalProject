@@ -24,4 +24,7 @@ urlpatterns = [
     # Album likes
     path('albums/<int:album_id>/like/', views.like_album, name='like_album'),
     path('albums/<int:album_id>/unlike/', views.unlike_album, name='unlike_album'),
+
+    # Album reviews
+    path('albums/<int:album_id>/review/', views.create_review, name='create_review'),
 ]

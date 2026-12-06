@@ -366,7 +366,7 @@
                 </div>
 
                 <div class="stat-item">
-                    <span class="stat-number">0</span>
+                    <span class="stat-number">{{ user_reviews.count }}</span>
                     <span class="stat-label">Reviews</span>
                 </div>
 
@@ -453,7 +453,48 @@
                 Reviews
             </h2>
 
-            <div class="review-card">
+            {% for review in user_reviews %}
+                <div class="review-card">
+
+                    <div class="review-title">
+                        <a href="{% url 'album_detail' review.album.id %}"
+                           style="color: #f4f5f8; text-decoration: none;">
+                            {{ review.album.title }}
+                        </a>
+                    </div>
+
+                    <div class="album-artist">
+                        {{ review.album.artist }}
+                    </div>
+
+                    <div class="review-rating">
+                        {% for star in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <p class="review-text">
+                        {{ review.review_text }}
+                    </p>
+
+                    <small class="placeholder-text">
+                        Posted {{ review.created_at|date:"F j, Y" }}
+                    </small>
+
+                </div>
+
+            {% empty %}
+                <p class="album-artist">
+                    No reviews written yet.
+                </p>
+            {% endfor %}
+
+           <!--<div class="review-card">
+
                 <div class="review-title">
                     Album Title
                 </div>
@@ -479,7 +520,7 @@
                 <p class="review-text">
                     This is where another user's review will appear.
                 </p>
-            </div>
+            </div>-->
 
         </section>
 

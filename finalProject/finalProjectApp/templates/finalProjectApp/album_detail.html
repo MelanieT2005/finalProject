@@ -140,6 +140,22 @@
                 font-size: 24px;
             }
         }
+
+        /* Review Styling */
+        .review-rating{
+            font-size: 18px;
+            margin-bottom: 10px;
+
+        }
+
+        .filled-star {
+            color: #78c5f5;
+        }
+
+        .empty-star {
+            color: #78c5f5;
+        }
+
     </style>
 </head>
 
@@ -228,11 +244,89 @@
 
             <h2 class="section-heading">Ratings & Reviews</h2>
 
-            <p class="placeholder-text">
-                Reviews and ratings will appear here.
-            </p>
+            {% if user.is_authenticated %}
 
-        </section>
+            <form method="POST" action="{% url 'create_review' album.id %}">
+                {% csrf_token %}
+
+                <!-- User Rating -->
+                <div class="row g-3 align-items-center">
+                    <div class="col-auto">
+                        <label for="rating" class="col-form-label">Your Rating</label>
+                    </div>
+                    <div class="col-auto">
+                        <select class="form-select" id="rating" name="rating" required>
+                            <option value="" selected disabled> Select your rating</option>
+                            <option value="1">1 - Poor</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="3">3 - Good</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="5">5 - Excellent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- User Review -->
+                <div class="form-field">
+                    <label for="review" class="form-label">Your Review</label>
+                    <textarea class="form-control" id="review" name="review_text" rows="4" placeholder="What did you think of this album?" required></textarea>
+                </div>
+
+                <button type="submit" class="like-button">
+                    Submit Review
+                </button>
+        </form>
+
+                {% else %}
+
+                <p class="placeholder-text">
+                    <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
+                    to write a review.
+                </p>
+
+                {% endif %}
+
+                <hr>
+
+                {% for review in reviews %}
+
+                <div class="review-item">
+
+                    <h5 class="fw-bold">{{ review.user.username }}</h5>
+
+                    <p class="review-rating">
+                        {% for star in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <span class="filled-star">★</span>
+                            {% else %}
+                                <span class="empty-star">☆</span>
+                            {% endif %}
+                        {% endfor %}
+                        {{ review.rating }}/5
+                    </p>
+
+                    <p>{{ review.review_text }}</p>
+
+                    <small class="placeholder-text">
+                        Posted {{ review.created_at|date:"F j, Y"}}
+                    </small>
+
+
+                </div>
+
+                <hr>
+
+                {% empty %}
+
+                <p class="placeholder-text">
+                    No reviews yet. Be the first to leave a review!
+                </p>
+
+                {% endfor %}
+
+
+
+</section>
 
     </main>
 

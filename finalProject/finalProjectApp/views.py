@@ -32,6 +32,11 @@ def profile_view(request, username):
     liked_albums = Album.objects.filter(
         likes__user=user
     )
+    # user reviews
+    user_reviews = Review.objects.filter(
+        user=user
+    ).order_by('-created_at')
+
 
     return render(request, 'finalProjectApp/profile.html', {
         'profile': profile,
@@ -39,6 +44,7 @@ def profile_view(request, username):
         'following_count': following_count,
         'is_following': is_following,
         'liked_albums': liked_albums,
+        'user_reviews': user_reviews,
     })
 
 
@@ -344,6 +350,39 @@ def album_detail(request, album_id):
         'is_liked': is_liked,
         'reviews': reviews,
     })
+
+# create reviews
+@login_required(login_url='login')
+@require_POST
+def create_review(request, album_id):
+    album= get_object_or_404(Album, id=album_id)
+
+    rating = request.POST.get('rating')
+    review_text = request.POST.get('review_text')
+
+    if Review.objects.filter(user=request.user, album=album).exists():
+        return redirect('album_detail', album_id=album.id)
+
+    # validation
+    try:
+        rating= int(rating)
+    except (ValueError,TypeError):
+        return redirect('album_detail', album_id=album.id)
+
+    if rating not in range (1,6):
+        return redirect('album_detail', album_id=album.id)
+
+    if not review_text.strip():
+        return redirect('album_detail', album_id=album.id)
+
+    Review.objects.create(
+        user= request.user,
+        album= album,
+        rating= rating,
+        review_text= review_text
+    )
+
+    return redirect('album_detail', album_id=album.id)
 
 
 @login_required(login_url='login')

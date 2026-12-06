@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models import constraints
 
 
 class Profile(models.Model):
@@ -73,3 +74,38 @@ class AlbumLike(models.Model):
 
     def __str__(self):
         return f"{self.user.username} likes {self.album.title}"
+
+# Reviews and Top Albumns
+
+class Review(models.Model):
+    review_text = models.TextField()
+    rating = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='reviews'
+    )
+    album = models.ForeignKey(
+        Album,
+        on_delete=models.CASCADE,
+        related_name='reviews'
+    )
+
+    class Meta:
+        constraints=[
+            models.UniqueConstraint(
+                fields=['user','album'],
+                name='unique_album_review'
+            ),
+            models.CheckConstraint(
+                condition=models.Q(rating__gte=1, rating__lte=5),
+                name='rating_between_1_and_5'
+            )
+            
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} reviewed {self.album.title}"

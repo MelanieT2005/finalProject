@@ -101,7 +101,7 @@ class Review(models.Model):
                 name='unique_album_review'
             ),
             models.CheckConstraint(
-                condition=models.Q(rating__gte=1, rating__lte=5),
+                check=models.Q(rating__gte=1, rating__lte=5),
                 name='rating_between_1_and_5'
             )
             

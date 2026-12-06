@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
 from django.views.decorators.http import require_POST
-from .models import Album, Profile, Follow, AlbumLike
+from .models import Album, Profile, Follow, AlbumLike, Review
 import requests
 import re
 
@@ -326,6 +326,11 @@ def add_album(request, collection_id):
 def album_detail(request, album_id):
     album = get_object_or_404(Album, id=album_id)
 
+    # retrieve reviews for this album
+    reviews = Review.objects.filter(
+        album=album
+    ).order_by('-created_at')
+
     is_liked = False
 
     if request.user.is_authenticated:
@@ -337,6 +342,7 @@ def album_detail(request, album_id):
     return render(request, 'finalProjectApp/album_detail.html', {
         'album': album,
         'is_liked': is_liked,
+        'reviews': reviews,
     })
 
 

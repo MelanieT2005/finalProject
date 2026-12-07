@@ -415,33 +415,28 @@
 
             <div class="row">
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                {% if top_albums %}
+                    {% for top_album in top_albums %}
+                        
+                        <div class="col-md-3 col-6">
+                            <div class="album-card">
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                                <div class="album-title">
+                                    {{ top_album.album.title }}
+                                </div>
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                                <div class="album-artist">
+                                    {{ top_album.album.artist }}
+                                </div>
 
-                <div class="col-md-3 col-6">
-                    <div class="album-card">
-                        <div class="album-title">Album Title</div>
-                        <div class="album-artist">Artist Name</div>
-                    </div>
-                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="placeholder-text">
+                        No favorite albums selected yet.
+                    </p>
+                {% endif %}
 
             </div>
 
@@ -492,35 +487,6 @@
                     No reviews written yet.
                 </p>
             {% endfor %}
-
-           <!--<div class="review-card">
-
-                <div class="review-title">
-                    Album Title
-                </div>
-
-                <div class="review-rating">
-                    ★★★★★
-                </div>
-
-                <p class="review-text">
-                    This is where a user's review will appear.
-                </p>
-            </div>
-
-            <div class="review-card">
-                <div class="review-title">
-                    Album Title
-                </div>
-
-                <div class="review-rating">
-                    ★★★★☆
-                </div>
-
-                <p class="review-text">
-                    This is where another user's review will appear.
-                </p>
-            </div>-->
 
         </section>
 

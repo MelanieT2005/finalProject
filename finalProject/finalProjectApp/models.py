@@ -109,3 +109,30 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user.username} reviewed {self.album.title}"
+
+class TopAlbum(models.Model):
+    user= models.ForeignKey(
+        User,
+        on_delete= models.CASCADE,
+        related_name='top_albums'
+        )
+
+    album=models.ForeignKey(
+        Album,
+        on_delete=models.CASCADE,
+        related_name='favorited_by'
+        )
+
+    created_at= models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints=[
+            models.UniqueConstraint(
+                fields=['user','album'],
+                name='unique_top_album'
+                )
+            ]
+
+    # might have to change this
+    def __str__(self):
+        return f"{self.user.username}'s favorite album: {self.album.title}"

@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
 from django.views.decorators.http import require_POST
-from .models import Album, Profile, Follow, AlbumLike, Review
+from .models import Album, Profile, Follow, AlbumLike, Review, TopAlbum
 import requests
 import re
 
@@ -37,6 +37,11 @@ def profile_view(request, username):
         user=user
     ).order_by('-created_at')
 
+    # user top albums
+    top_albums = TopAlbum.objects.filter(
+        user=user
+    ).select_related('album').order_by('created_at')
+
 
     return render(request, 'finalProjectApp/profile.html', {
         'profile': profile,
@@ -45,6 +50,7 @@ def profile_view(request, username):
         'is_following': is_following,
         'liked_albums': liked_albums,
         'user_reviews': user_reviews,
+        'top_albums': top_albums,
     })
 
 
@@ -338,6 +344,9 @@ def album_detail(request, album_id):
     ).order_by('-created_at')
 
     is_liked = False
+    user_review= None
+    is_top_album = False
+    top_album_count = 0
 
     if request.user.is_authenticated:
         is_liked = AlbumLike.objects.filter(
@@ -345,20 +354,31 @@ def album_detail(request, album_id):
             album=album
         ).exists()
 
-    user_review= None
-
-    if request.user.is_authenticated:
         user_review= Review.objects.filter(
-                user=request.user,
-                album=album
+            user=request.user,
+            album=album
                
         ).first()
+
+        is_top_album = TopAlbum.objects.filter(
+            user= request.user,
+            album= album
+            
+        ).exists()
+
+        top_album_count = TopAlbum.objects.filter(
+            user=request.user
+        ).count()
+
+
 
     return render(request, 'finalProjectApp/album_detail.html', {
         'album': album,
         'is_liked': is_liked,
         'reviews': reviews,
-        'user_review': user_review
+        'user_review': user_review,
+        'is_top_album': is_top_album,
+        'top_album_count': top_album_count,
     })
 
 # create reviews
@@ -487,5 +507,43 @@ def unlike_album(request, album_id):
         user=request.user,
         album=album
     ).delete()
+
+    return redirect('album_detail', album_id=album.id)
+
+# add to top albums
+@login_required(login_url='login')
+@require_POST
+def add_top_album(request, album_id):
+    album= get_object_or_404(Album, id=album_id)
+
+    already_added= TopAlbum.objects.filter(
+        user=request.user,
+        album=album
+        ).exists()
+
+    if not already_added:
+        top_album_count = TopAlbum.objects.filter(
+            user=request.user
+            ).count()
+
+    # allow up to 4
+    if top_album_count < 4:
+        TopAlbum.objects.create(
+            user=request.user,
+            album=album
+            )
+
+    return redirect('album_detail', album_id=album.id)
+
+# remove from top albums
+@login_required(login_url='login')
+@require_POST
+def remove_top_album(request, album_id):
+    album= get_object_or_404(Album, id=album_id)
+
+    TopAlbum.objects.filter(
+        user= request.user,
+        album= album 
+        ).delete()
 
     return redirect('album_detail', album_id=album.id)

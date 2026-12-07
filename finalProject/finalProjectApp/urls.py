@@ -29,4 +29,8 @@ urlpatterns = [
     path('albums/<int:album_id>/review/', views.create_review, name='create_review'),
     path('reviews/<int:review_id>/edit/', views.edit_review, name='edit_review'),
     path('reviews/<int:review_id>/delete/', views.delete_review, name='delete_review'),
+
+    #Top albums
+    path('albums/<int:album_id>/add-to-top/', views.add_top_album, name='add_top_album'),
+    path('albums/<int:album_id>/remove-from-top', views.remove_top_album, name='remove_top_album'),
 ]

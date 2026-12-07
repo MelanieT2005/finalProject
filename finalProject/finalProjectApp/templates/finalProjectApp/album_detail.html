@@ -236,6 +236,37 @@
                     </p>
                 {% endif %}
 
+                <!-- Add to Top Albums -->
+                {% if user.is_authenticated %}
+                    {% if is_top_album %}
+                        
+                        <form method="POST" action="{% url 'remove_top_album' album.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="like-button">
+                                Remove from Top Albums
+                            </button>
+
+                        </form>
+                    {% elif top_album_count < 4 %}
+                        <form method="POST" action="{% url 'add_top_album' album.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="like-button">
+                                Add to Top Albums
+                            </button>
+
+                        </form>
+                    {% else %}
+                        <p class="placeholder-text">
+                            You've already selected four Top Albums.
+                        </p>
+                {% endif %}
+            {% else %}
+                <p class="placeholder-text">
+                    <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
+                    to add this to your Top Albums.
+                </p>
+            {% endif %}
+
             </div>
         </div>
 

@@ -345,10 +345,20 @@ def album_detail(request, album_id):
             album=album
         ).exists()
 
+    user_review= None
+
+    if request.user.is_authenticated:
+        user_review= Review.objects.filter(
+                user=request.user,
+                album=album
+               
+        ).first()
+
     return render(request, 'finalProjectApp/album_detail.html', {
         'album': album,
         'is_liked': is_liked,
         'reviews': reviews,
+        'user_review': user_review
     })
 
 # create reviews
@@ -383,6 +393,76 @@ def create_review(request, album_id):
     )
 
     return redirect('album_detail', album_id=album.id)
+
+# edit reviews
+@login_required(login_url='login')
+def edit_review(request, review_id):
+
+    review= get_object_or_404(
+        
+        Review,
+        id= review_id,
+        user= request.user
+
+        )
+
+    if request.method == 'POST':
+
+        rating= request.POST.get('rating')
+        review_text = request.POST.get('review_text', '').strip()
+
+        # validate rating
+        try:
+            rating= int(rating)
+        except (ValueError,TypeError):
+            rating = None
+
+        if rating not in range(1,6):
+            error = "Please select a valid rating."
+        elif not review_text:
+            error = "Please enter a written review."
+        else:
+            review.rating = rating
+            review.review_text = review_text
+            review.save()
+
+            return redirect('album_detail', album_id=review.album.id)
+        
+        return render(request, 'finalProjectApp/edit_review.html',{
+            
+            'review': review,
+            'error': error,
+            'rating_value': request.POST.get('rating',''),
+            'review_text_value': request.POST.get('review_text',''),
+
+            })
+
+    return render(request, 'finalProjectApp/edit_review.html', {
+        
+        'review': review,
+        'rating_value': review.rating,
+        'review_text_value': review.review_text,
+        
+        })
+
+# delete reviews
+@login_required(login_url='login')
+@require_POST
+def delete_review(request, review_id):
+
+    review= get_object_or_404(
+        
+        Review,
+        id= review_id,
+        user= request.user
+        
+        )
+
+    album_id= review.album.id
+
+    review.delete()
+
+    return redirect('album_detail', album_id=album_id)
 
 
 @login_required(login_url='login')

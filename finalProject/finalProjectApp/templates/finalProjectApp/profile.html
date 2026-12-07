@@ -10,14 +10,75 @@
 
     <style>
         body {
-            background-color: #151922;
+            background:
+                radial-gradient(ellipse at 15% 20%, rgba(76, 153, 205, 0.13), transparent 38%),
+                radial-gradient(ellipse at 85% 55%, rgba(76, 153, 205, 0.10), transparent 40%),
+                radial-gradient(ellipse at 45% 95%, rgba(76, 153, 205, 0.08), transparent 38%),
+                #151922;
             color: #f4f5f8;
             font-family: Arial, sans-serif;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .music-notes {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .music-note {
+            position: absolute;
+            color: #8ecae6;
+            opacity: 0.10;
+            user-select: none;
+        }
+
+        .note-one {
+            top: 15%;
+            left: 7%;
+            font-size: 42px;
+        }
+
+        .note-two {
+            top: 35%;
+            right: 8%;
+            font-size: 34px;
+        }
+
+        .note-three {
+            top: 62%;
+            left: 4%;
+            font-size: 30px;
+        }
+
+        .note-four {
+            top: 78%;
+            right: 12%;
+            font-size: 46px;
+        }
+
+        .note-five {
+            top: 48%;
+            left: 48%;
+            font-size: 25px;
+            opacity: 0.06;
+        }
+
+        .note-six {
+            top: 90%;
+            left: 25%;
+            font-size: 32px;
         }
 
         .navbar {
             background-color: #272727 !important;
             border-bottom: 1px solid #343b48;
+            position: relative;
+            z-index: 2;
         }
 
         .navbar .navbar-brand,
@@ -31,87 +92,89 @@
             color: #9cd8ff;
         }
 
-        .navbar .btn-outline {
-            color: white;
-            border-color: #9cd8ff;
-            white-space: nowrap;
-            transition: 0.2s ease;
-        }
-
-        .navbar .btn-outline:hover {
-            background-color: #9cd8ff;
-            border-color: #9cd8ff;
-            color: #171b22;
-        }
-
-        .profile-container {
-            max-width: 1100px;
-            margin: auto;
-            padding: 45px 20px 70px;
+        .container {
+            max-width: 1000px;
+            padding-top: 45px;
+            padding-bottom: 60px;
+            position: relative;
+            z-index: 1;
         }
 
         .profile-header {
-            background: linear-gradient(135deg, #283747, #202936);
-            border: 1px solid #394655;
-            border-radius: 18px;
-            padding: 35px;
-            display: flex;
-            align-items: center;
-            gap: 30px;
-            margin-bottom: 45px;
+            background:
+                radial-gradient(ellipse at 15% 0%, rgba(142, 202, 230, 0.12), transparent 65%),
+                #222936;
+            border: 1px solid rgba(142, 202, 230, 0.20);
+            border-radius: 14px;
+            padding: 30px;
+            margin-bottom: 35px;
+            box-shadow: 0 0 30px rgba(89, 174, 218, 0.07);
         }
 
-        .profile-icon {
-            width: 125px;
-            height: 125px;
-            min-width: 125px;
+        .profile-picture {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #8ecae6;
+        }
+
+        .profile-initial {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
             background-color: #8ecae6;
             color: #17212b;
-            font-size: 44px;
-            font-weight: bold;
-            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            object-fit: cover;
-        }
-
-        .profile-info {
-            flex-grow: 1;
-        }
-
-        .profile-info h1 {
-            font-size: 30px;
+            font-size: 42px;
             font-weight: bold;
-            margin-bottom: 7px;
+        }
+
+        .username {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .bio {
+            color: #c2cbd8;
+            margin-top: 12px;
+            max-width: 600px;
         }
 
         .profile-stats {
             display: flex;
             gap: 30px;
-            margin: 18px 0;
+            margin-top: 22px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
         .stat-item {
-            display: flex;
-            flex-direction: column;
+            text-align: center;
         }
 
         .stat-number {
-            color: #a9d9ef;
-            font-size: 20px;
+            display: block;
+            font-size: 21px;
             font-weight: bold;
+            color: #f4f5f8;
         }
 
         .stat-label {
             color: #9ba6b5;
-            font-size: 12px;
+            font-size: 14px;
         }
 
-        .profile-bio {
-            color: #d0d5de;
-            line-height: 1.6;
-            margin-bottom: 0;
+        .stat-link {
+            text-decoration: none;
+        }
+
+        .stat-link:hover .stat-number,
+        .stat-link:hover .stat-label {
+            color: #9cd8ff;
         }
 
         .edit-button {
@@ -119,418 +182,379 @@
             color: #17212b;
             border: none;
             border-radius: 8px;
-            padding: 10px 22px;
-            font-weight: 600;
-            white-space: nowrap;
+            padding: 9px 22px;
+            font-weight: bold;
+            margin-top: 20px;
         }
 
         .edit-button:hover {
-            background-color: #b2e2f5;
+            background-color: #a9d9ef;
             color: #17212b;
         }
 
-        .profile-section {
-            margin-bottom: 48px;
+        .profile-stats .edit-button {
+            margin-top: 0;
+            margin-left: auto;
         }
 
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+        .profile-stats form {
+            margin-left: auto;
         }
 
-        .section-heading h2 {
+        .section-title {
             font-size: 22px;
             font-weight: bold;
-            margin: 0;
-        }
-
-        .album-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 22px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 14px rgba(142, 202, 230, 0.18);
         }
 
         .album-card {
             background-color: #222936;
             border: 1px solid #343d4b;
             border-radius: 12px;
-            padding: 12px;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .album-card:hover {
-            transform: translateY(-4px);
-            border-color: #8ecae6;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
         }
 
         .album-cover {
+            width: 100%;
             aspect-ratio: 1 / 1;
+            object-fit: cover;
             border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 12px;
-            color: white;
-            font-weight: bold;
-            font-size: 18px;
-            letter-spacing: 1px;
+            margin-bottom: 12px;
         }
 
-        .cover-one {
-            background: linear-gradient(145deg, #536b80, #172b42);
+        .liked-album-card {
+            padding: 10px;
         }
 
-        .cover-two {
-            background: linear-gradient(145deg, #a66d70, #492d42);
+        .liked-album-cover {
+            width: 100%;
+            max-width: 130px;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
         }
 
-        .cover-three {
-            background: linear-gradient(145deg, #b18b57, #53402e);
+        .liked-album-title {
+            font-size: 14px;
         }
 
-        .cover-four {
-            background: linear-gradient(145deg, #657b75, #273d3c);
+        .liked-album-artist {
+            font-size: 12px;
         }
 
         .album-title {
-            font-size: 14px;
             font-weight: bold;
-            margin: 12px 0 4px;
+            color: #f4f5f8;
         }
 
         .album-artist {
             color: #9ba6b5;
-            font-size: 12px;
-            margin: 0;
+            font-size: 14px;
         }
 
         .review-card {
             background-color: #222936;
             border: 1px solid #343d4b;
             border-radius: 12px;
-            padding: 22px;
-            margin-bottom: 16px;
-        }
-
-        .review-top {
-            display: flex;
-            align-items: center;
-            gap: 16px;
+            padding: 20px;
             margin-bottom: 15px;
         }
 
-        .review-cover {
-            width: 75px;
-            height: 75px;
-            min-width: 75px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 5px;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
         .review-title {
-            font-size: 16px;
             font-weight: bold;
-            margin-bottom: 4px;
-        }
-
-        .review-artist {
-            color: #9ba6b5;
-            font-size: 13px;
-            margin-bottom: 5px;
-        }
-
-        .review-rating {
-            color: #a9d9ef;
-            font-size: 13px;
-            font-weight: bold;
+            color: #f4f5f8;
         }
 
         .review-text {
-            color: #c5ccd6;
-            font-size: 14px;
-            line-height: 1.7;
-            margin-bottom: 0;
+            color: #c2cbd8;
+            margin-top: 8px;
         }
 
-        .view-more-container {
-            display: flex;
-            justify-content: center;
-            margin-top: 22px;
-        }
-
-        .view-more-button {
-            color: #a9d9ef;
-            border: 1px solid #465366;
-            border-radius: 8px;
-            padding: 9px 24px;
-            font-size: 13px;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .view-more-button:hover {
-            background-color: #a9d9ef;
-            color: #151922;
-            border-color: #a9d9ef;
-        }
-
-        @media (max-width: 768px) {
-            .profile-container {
-                padding: 25px 15px 50px;
-            }
-
-            .profile-header {
-                flex-direction: column;
-                text-align: center;
-                padding: 28px 20px;
-            }
-
-            .profile-info h1 {
-                font-size: 25px;
-            }
-
-            .profile-stats {
-                justify-content: center;
-                gap: 25px;
-            }
-
-            .album-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 14px;
-            }
-
-            .section-heading h2 {
-                font-size: 19px;
-            }
-        }
-
-        @media (max-width: 400px) {
-            .album-grid {
-                gap: 10px;
-            }
-
-            .album-card {
-                padding: 8px;
-            }
+        .review-rating {
+            color: #8ecae6;
+            font-weight: bold;
         }
     </style>
 </head>
 
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #272727;">
+    <div class="music-notes" aria-hidden="true">
+        <span class="music-note note-one">♫</span>
+        <span class="music-note note-two">♪</span>
+        <span class="music-note note-three">♬</span>
+        <span class="music-note note-four">♪</span>
+        <span class="music-note note-five">♫</span>
+        <span class="music-note note-six">♬</span>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
 
-            <a class="navbar-brand fw-bold" href="{% url 'home' %}">Harmony</a>
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+                Harmony
+            </a>
 
-            <div class="ms-auto d-flex align-items-center gap-3">
-
-                <a class="nav-link" href="{% url 'home' %}">
+            <div class="ms-auto">
+                <a class="nav-link d-inline-block" href="{% url 'home' %}" style="margin-right: 12px;">
                     Home
                 </a>
 
-                {% if user.is_authenticated %}
-                    <form method="POST" action="{% url 'logout' %}" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline">
-                            Logout
-                        </button>
-                    </form>
+                {% if request.user.is_authenticated %}
+                    <a class="nav-link d-inline-block" href="{% url 'logout' %}">
+                        Logout
+                    </a>
+                {% else %}
+                    <a class="nav-link d-inline-block" href="{% url 'login' %}">
+                        Login
+                    </a>
                 {% endif %}
-
             </div>
+
         </div>
     </nav>
 
-    <main class="profile-container">
+    <main class="container">
 
-        <section class="profile-header">
+        <div class="profile-header">
 
-            {% if profile.profile_picture %}
-                <img
-                    src="{{ profile.profile_picture.url }}"
-                    alt="Profile picture"
-                    class="profile-icon"
-                >
-            {% else %}
-                <div class="profile-icon">
-                    {{ profile.user.username|first|upper }}
-                </div>
-            {% endif %}
+            <div class="d-flex align-items-center gap-4 flex-wrap">
 
-            <div class="profile-info">
-                <h1>{{ profile.user.username }}</h1>
-
-                <div class="profile-stats">
-                    <div class="stat-item">
-                        <span class="stat-number">128</span>
-                        <span class="stat-label">Followers</span>
-                    </div>
-
-                    <div class="stat-item">
-                        <span class="stat-number">86</span>
-                        <span class="stat-label">Following</span>
-                    </div>
-
-                    <div class="stat-item">
-                        <span class="stat-number">24</span>
-                        <span class="stat-label">Reviews</span>
-                    </div>
-                </div>
-
-                {% if profile.bio %}
-                    <p class="profile-bio">{{ profile.bio }}</p>
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}"
+                         alt="Profile picture"
+                         class="profile-picture">
                 {% else %}
-                    <p class="profile-bio">
-                        This user has not added a bio yet.
+                    <div class="profile-initial">
+                        {{ profile.user.username|first|upper }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h1 class="username">
+                        {{ profile.user.username }}
+                    </h1>
+
+                    <p class="bio">
+                        {% if profile.bio %}
+                            {{ profile.bio }}
+                        {% else %}
+                            No bio added yet.
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="profile-stats">
+
+                <div class="stat-item">
+                    <span class="stat-number">{{ followers_count }}</span>
+                    <span class="stat-label">Followers</span>
+                </div>
+
+                <div class="stat-item">
+                    <a href="{% url 'following_list' profile.user.username %}"
+                       class="stat-link">
+                        <span class="stat-number">{{ following_count }}</span>
+                        <span class="stat-label">Following</span>
+                    </a>
+                </div>
+
+                <div class="stat-item">
+                    <span class="stat-number">{{ user_reviews.count }}</span>
+                    <span class="stat-label">Reviews</span>
+                </div>
+
+                {% if request.user.is_authenticated and request.user == profile.user %}
+
+                    <a href="{% url 'edit_profile' profile.user.username %}"
+                       class="btn edit-button">
+                        Edit Profile
+                    </a>
+
+                {% elif request.user.is_authenticated %}
+
+                    {% if is_following %}
+
+                        <form method="POST"
+                              action="{% url 'unfollow_user' profile.user.username %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn edit-button">
+                                Unfollow
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'follow_user' profile.user.username %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn edit-button">
+                                Follow
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <section class="mb-5">
+
+            <h2 class="section-title">
+                Most Loved Albums
+            </h2>
+
+            <div class="row">
+
+                {% if top_albums %}
+                    {% for top_album in top_albums %}
+                        
+                        <div class="col-md-3 col-6">
+                            <div class="album-card">
+
+                                <div class="album-title">
+                                    {{ top_album.album.title }}
+                                </div>
+
+                                <div class="album-artist">
+                                    {{ top_album.album.artist }}
+                                </div>
+
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="placeholder-text">
+                        No favorite albums selected yet.
                     </p>
                 {% endif %}
+
             </div>
 
-            {% if request.user.is_authenticated and request.user == profile.user %}
-                <a href="{% url 'edit_profile' profile.user.username %}"
-                   class="btn edit-button">
-                    Edit Profile
-                </a>
+        </section>
+
+        <section class="mb-5">
+
+            <h2 class="section-title">
+                Reviews
+            </h2>
+
+            {% for review in user_reviews %}
+                <div class="review-card">
+
+                    <div class="review-title">
+                        <a href="{% url 'album_detail' review.album.id %}"
+                           style="color: #f4f5f8; text-decoration: none;">
+                            {{ review.album.title }}
+                        </a>
+                    </div>
+
+                    <div class="album-artist">
+                        {{ review.album.artist }}
+                    </div>
+
+                    <div class="review-rating">
+                        {% for star in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <p class="review-text">
+                        {{ review.review_text }}
+                    </p>
+
+                    <small class="placeholder-text">
+                        Posted {{ review.created_at|date:"F j, Y" }}
+                    </small>
+
+                </div>
+
+            {% empty %}
+                <p class="album-artist">
+                    No reviews written yet.
+                </p>
+            {% endfor %}
+
+        </section>
+
+        <section class="mb-5">
+
+            <h2 class="section-title">
+                Liked Albums
+            </h2>
+
+            <div class="row">
+
+                {% for album in liked_albums %}
+                    <div class="col-lg-2 col-md-3 col-6 {% if forloop.counter > 4 %}d-none extra-album{% endif %}">
+                        <div class="album-card liked-album-card">
+
+                            <a href="{% url 'album_detail' album.id %}">
+                                <img src="{{ album.cover_image }}"
+                                     alt="{{ album.title }} cover"
+                                     class="album-cover liked-album-cover">
+                            </a>
+
+                            <div class="album-title liked-album-title">
+                                {{ album.title }}
+                            </div>
+
+                            <div class="album-artist liked-album-artist">
+                                {{ album.artist }}
+                            </div>
+
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="album-artist">
+                        No liked albums yet.
+                    </p>
+                {% endfor %}
+
+            </div>
+
+            {% if liked_albums|length > 4 %}
+                <button type="button" id="view-more-button" class="btn edit-button">
+                    View
+                </button>
             {% endif %}
-
-        </section>
-
-        <section class="profile-section">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Most Loved Albums</h2>
-                </div>
-            </div>
-
-            <div class="album-grid">
-
-                <div class="album-card">
-                    <div class="album-cover cover-one">First<br>Album</div>
-                    <p class="album-title">First Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-                <div class="album-card">
-                    <div class="album-cover cover-two">Second<br>Album</div>
-                    <p class="album-title">Second Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-                <div class="album-card">
-                    <div class="album-cover cover-three">Third<br>Album</div>
-                    <p class="album-title">Third Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-                <div class="album-card">
-                    <div class="album-cover cover-four">Fourth<br>Album</div>
-                    <p class="album-title">Fourth Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-            </div>
-        </section>
-
-        <section class="profile-section">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Reviews</h2>
-                </div>
-            </div>
-
-            <div class="review-card">
-                <div class="review-top">
-                    <div class="review-cover cover-two">Second Album</div>
-
-                    <div>
-                        <h3 class="review-title">Second Album</h3>
-                        <p class="review-artist">Artist Name</p>
-                        <p class="review-rating">★★★★★ 5/5</p>
-                    </div>
-                </div>
-
-                <p class="review-text">
-                    An example of an album review.
-                </p>
-            </div>
-
-            <div class="review-card">
-                <div class="review-top">
-                    <div class="review-cover cover-one">First Album</div>
-
-                    <div>
-                        <h3 class="review-title">First Album</h3>
-                        <p class="review-artist">Artist Name</p>
-                        <p class="review-rating">★★★★☆ 4/5</p>
-                    </div>
-                </div>
-
-                <p class="review-text">
-                    An example of an album review.
-                </p>
-            </div>
-
-            <div class="view-more-container">
-                <a href="#" class="view-more-button">View All Reviews</a>
-            </div>
-
-        </section>
-
-        <section class="profile-section">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Liked Albums</h2>
-                </div>
-            </div>
-
-            <div class="album-grid">
-
-                <div class="album-card">
-                    <div class="album-cover cover-four">Fourth<br>Album</div>
-                    <p class="album-title">Fourth Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-                <div class="album-card">
-                    <div class="album-cover cover-three">Third<br>Album</div>
-                    <p class="album-title">Third Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-                <div class="album-card">
-                    <div class="album-cover cover-two">Second<br>Album</div>
-                    <p class="album-title">Second Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-                <div class="album-card">
-                    <div class="album-cover cover-one">First<br>Album</div>
-                    <p class="album-title">First Album</p>
-                    <p class="album-artist">Artist Name</p>
-                </div>
-
-            </div>
-
-            <div class="view-more-container">
-                <a href="#" class="view-more-button">View All Liked Albums</a>
-            </div>
 
         </section>
 
     </main>
+
+    <script>
+        const viewMoreButton = document.getElementById('view-more-button');
+
+        if (viewMoreButton) {
+            viewMoreButton.addEventListener('click', function() {
+                const extraAlbums = document.querySelectorAll('.extra-album');
+
+                extraAlbums.forEach(function(album) {
+                    album.classList.toggle('d-none');
+                });
+
+                if (viewMoreButton.textContent.trim() === 'View') {
+                    viewMoreButton.textContent = 'Hide';
+                } else {
+                    viewMoreButton.textContent = 'View';
+                }
+            });
+        }
+    </script>
 
 </body>
 </html>

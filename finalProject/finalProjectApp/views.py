@@ -11,7 +11,27 @@ import re
 
 
 def home(request):
-    return render(request, 'finalProjectApp/home.html')
+
+    recent_reviews =[]
+
+    if request.user.is_authenticated:
+
+        # get users current user follows
+        following_users = Follow.objects.filter(
+            follower=request.user
+        ).values_list('following', flat=True)
+
+        # get recent reviews by those users
+        recent_reviews = Review.objects.filter(
+            user__in=following_users
+        ).select_related(
+            'user', 'album'
+        ).order_by('-created_at')[:5]
+
+    return render(request, 'finalProjectApp/home.html',{
+        'recent_reviews': recent_reviews,
+        
+        })
 
 
 def profile_view(request, username):

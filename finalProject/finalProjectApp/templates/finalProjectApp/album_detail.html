@@ -156,6 +156,31 @@
             color: #78c5f5;
         }
 
+        /* Review Form Styling */
+        .form-control,
+        .form-select {
+            background-color: #303945;
+            color: #f4f5f8;
+            border: 1px solid #465264;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #303945;
+            color: #f4f5f8;
+            border-color: #9cd8ff;
+            box-shadow: 0 0 8px rgba(156, 216, 255, 0.2);
+        }
+
+        .form-control::placeholder {
+            color: #9ba6b5;
+        }
+
+        .form-select option {
+            background-color: #303945;
+            color: #f4f5f8;
+        }
+
     </style>
 </head>
 
@@ -173,26 +198,26 @@
                 </a>
 
                 {% if user.is_authenticated %}
-                    <form method="POST" action="{% url 'logout' %}" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline">
-                            Logout
-                        </button>
-                    </form>
+                <form method="POST" action="{% url 'logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline">
+                        Logout
+                    </button>
+                </form>
                 {% endif %}
 
             </div>
         </div>
     </nav>
 
-    
+
     <main class="details-container">
 
         <div class="album-header">
 
             <img src="{{ album.cover_image }}"
-                alt="{{ album.title }} cover"
-                class="album-cover">
+                 alt="{{ album.title }} cover"
+                 class="album-cover">
 
             <div class="album-info">
 
@@ -218,175 +243,202 @@
                 </p>
 
                 {% if user.is_authenticated %}
-                    {% if is_liked %}
-                        <form method="POST" action="{% url 'unlike_album' album.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="like-button">Unlike</button>
-                        </form>
-                    {% else %}
-                        <form method="POST" action="{% url 'like_album' album.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="like-button">Like</button>
-                        </form>
-                    {% endif %}
+                {% if is_liked %}
+                <form method="POST" action="{% url 'unlike_album' album.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="like-button">Unlike</button>
+                </form>
                 {% else %}
-                    <p class="placeholder-text">
-                        <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
-                        to like this album.
-                    </p>
+                <form method="POST" action="{% url 'like_album' album.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="like-button">Like</button>
+                </form>
+                {% endif %}
+                {% else %}
+                <p class="placeholder-text">
+                    <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
+                    to like this album.
+                </p>
                 {% endif %}
 
                 <!-- Add to Top Albums -->
                 {% if user.is_authenticated %}
-                    {% if is_top_album %}
-                        
-                        <form method="POST" action="{% url 'remove_top_album' album.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="like-button">
-                                Remove from Top Albums
-                            </button>
+                {% if is_top_album %}
 
-                        </form>
-                    {% elif top_album_count < 4 %}
-                        <form method="POST" action="{% url 'add_top_album' album.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="like-button">
-                                Add to Top Albums
-                            </button>
+                <form method="POST" action="{% url 'remove_top_album' album.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="like-button">
+                        Remove from Top Albums
+                    </button>
 
-                        </form>
-                    {% else %}
-                        <p class="placeholder-text">
-                            You've already selected four Top Albums.
-                        </p>
+                </form>
+                {% elif top_album_count < 4 %}
+                <form method="POST" action="{% url 'add_top_album' album.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="like-button">
+                        Add to Top Albums
+                    </button>
+
+                </form>
+                {% else %}
+                <p class="placeholder-text">
+                    You've already selected four Top Albums.
+                </p>
                 {% endif %}
-            {% else %}
+                {% else %}
                 <p class="placeholder-text">
                     <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
                     to add this to your Top Albums.
                 </p>
-            {% endif %}
+                {% endif %}
 
             </div>
         </div>
 
-        
+
         <section class="community-section">
 
             <h2 class="section-heading">Ratings & Reviews</h2>
 
             {% if user.is_authenticated %}
-                {% if not user_review %}
+            {% if not user_review %}
 
-                    <form method="POST" action="{% url 'create_review' album.id %}">
-                        {% csrf_token %}
+            <form method="POST" action="{% url 'create_review' album.id %}">
+                {% csrf_token %}
 
-                        <!-- User Rating -->
-                        <div class="row g-3 align-items-center">
-                            <div class="col-auto">
-                                <label for="rating" class="col-form-label">Your Rating</label>
-                            </div>
-                            <div class="col-auto">
-                                <select class="form-select" id="rating" name="rating" required>
-                                    <option value="" selected disabled> Select your rating</option>
-                                    <option value="1">1 - Poor</option>
-                                    <option value="2">2 - Fair</option>
-                                    <option value="3">3 - Good</option>
-                                    <option value="4">4 - Very Good</option>
-                                    <option value="5">5 - Excellent</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- User Review -->
-                        <div class="form-field">
-                            <label for="review" class="form-label">Your Review</label>
-                            <textarea class="form-control" id="review" name="review_text" rows="4" placeholder="What did you think of this album?" required></textarea>
-                        </div>
-
-                        <button type="submit" class="like-button">
-                            Submit Review
-                        </button>
-                </form>
-
-               {% endif %}
-            {% else %}
-
-                <p class="placeholder-text">
-                    <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
-                    to write a review.
-                </p>
-
-           {% endif %}
-
-                <hr>
-
-                {% for review in reviews %}
-
-                <div class="review-item">
-
-                    <h5 class="fw-bold">{{ review.user.username }}</h5>
-
-                    <p class="review-rating">
-                        {% for star in "12345" %}
-                            {% if forloop.counter <= review.rating %}
-                                <span class="filled-star">★</span>
-                            {% else %}
-                                <span class="empty-star">☆</span>
-                            {% endif %}
-                        {% endfor %}
-                        {{ review.rating }}/5
-                    </p>
-
-                    <!-- edit and delete -->
-                    <p>{{ review.review_text }}</p>
-
-                    {% if user == review.user %}
-                        
-                        <div class="d-flex gap-2 mt-3">
-
-                            <a href="{% url 'edit_review' review.id %}"
-                               class="btn btn-outline-info btn-sm">
-                                Edit
-                            </a>
-
-                            <form method="POST"
-                                  action="{% url 'delete_review' review.id %}"
-                                  onsubmit="return confirm('Are you sure you want to delete this review?');">
-
-                                {% csrf_token %}
-
-                                <button type="submit" class="btn btn-outline-danger btn-sm">
-                                    Delete
-                                </button>
-
-                            </form>
-
-                        </div>
-                    {% endif %}
-
-                    <small class="placeholder-text">
-                        Posted {{ review.created_at|date:"F j, Y"}}
-                    </small>
-
-
+                <!-- User Rating -->
+                <div class="row g-3 align-items-center">
+                    <div class="col-auto">
+                        <label for="rating" class="col-form-label">Your Rating</label>
+                    </div>
+                    <div class="col-auto">
+                        <select class="form-select" id="rating" name="rating" required>
+                            <option value="" selected disabled> Select your rating</option>
+                            <option value="1">1 - Poor</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="3">3 - Good</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="5">5 - Excellent</option>
+                        </select>
+                    </div>
                 </div>
 
-                <hr>
+                <!-- User Review -->
+                <div class="form-field">
+                    <label for="review" class="form-label">Your Review</label>
+                    <textarea class="form-control" id="review" name="review_text" rows="4" placeholder="What did you think of this album?" required></textarea>
+                </div>
 
-                {% empty %}
+                <button type="submit" class="like-button">
+                    Submit Review
+                </button>
+            </form>
 
-                <p class="placeholder-text">
-                    No reviews yet. Be the first to leave a review!
+            {% endif %}
+            {% else %}
+
+            <p class="placeholder-text">
+                <a href="{% url 'login' %}" style="color: #9cd8ff;">Log in</a>
+                to write a review.
+            </p>
+
+            {% endif %}
+
+            <hr>
+
+            {% for review in reviews %}
+
+            <div class="review-item {% if forloop.counter > 3 %}d-none extra-review{% endif %}">
+
+                <h5 class="fw-bold">{{ review.user.username }}</h5>
+
+                <p class="review-rating">
+                    {% for star in "12345" %}
+                    {% if forloop.counter <= review.rating %}
+                    <span class="filled-star">★</span>
+                    {% else %}
+                    <span class="empty-star">☆</span>
+                    {% endif %}
+                    {% endfor %}
+                    {{ review.rating }}/5
                 </p>
 
-                {% endfor %}
+                <!-- edit and delete -->
+                <p>{{ review.review_text }}</p>
+
+                {% if user == review.user %}
+
+                <div class="d-flex gap-2 mt-3">
+
+                    <a href="{% url 'edit_review' review.id %}"
+                       class="btn btn-outline-info btn-sm">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_review' review.id %}"
+                          onsubmit="return confirm('Are you sure you want to delete this review?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+                {% endif %}
+
+                <small class="placeholder-text">
+                    Posted {{ review.created_at|date:"F j, Y"}}
+                </small>
+
+
+            </div>
+
+            <hr>
+
+            {% empty %}
+
+            <p class="placeholder-text">
+                No reviews yet. Be the first to leave a review!
+            </p>
+
+            {% endfor %}
+            {% if reviews|length > 3 %}
+            <button type="button" id="view-reviews-button" class="like-button">
+                View All Reviews ({{ reviews|length }})
+            </button>
+            {% endif %}
 
 
 
-</section>
+        </section>
 
     </main>
+
+    <script>
+    const viewReviewsButton = document.getElementById('view-reviews-button');
+
+    if (viewReviewsButton) {
+        viewReviewsButton.addEventListener('click', function() {
+            const extraReviews = document.querySelectorAll('.extra-review');
+
+            extraReviews.forEach(function(review) {
+                review.classList.toggle('d-none');
+            });
+
+            if (viewReviewsButton.textContent.trim().startsWith('View All')) {
+                viewReviewsButton.textContent = 'Hide Reviews';
+            } else {
+                viewReviewsButton.textContent =
+                    'View All Reviews ({{ reviews|length }})';
+            }
+        });
+    }
+    </script>
+
 
 </body>
 </html>

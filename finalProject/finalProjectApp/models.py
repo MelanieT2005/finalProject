@@ -133,6 +133,5 @@ class TopAlbum(models.Model):
                 )
             ]
 
-    # might have to change this
     def __str__(self):
         return f"{self.user.username}'s favorite album: {self.album.title}"
